@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+pypdf
+sentence-transformers
+google-genai
+numpy
+psycopg[binary]
+pgvector
