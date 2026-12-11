@@ -33,3 +33,23 @@ def test_saved_chunks_survive_a_new_connection_and_are_searchable():
     finally:
         with store.connect() as conn:
             conn.execute("delete from documents where filename = %s", (name,))
+
+
+def test_conversations_are_saved_and_private():
+    from app.store import PostgresStore
+
+    store = PostgresStore(os.environ["DATABASE_URL"])
+    alice, bob = str(uuid.uuid4()), str(uuid.uuid4())
+    conversation = store.create_conversation(alice, "Leave question")
+    try:
+        citation = {"id": 1, "filename": "h.pdf", "page": 2, "excerpt": "14 days"}
+        store.add_messages(conversation, [
+            {"role": "user", "content": "How much leave?"},
+            {"role": "assistant", "content": "14 days [1]", "citations": [citation]},
+        ])
+        assert store.list_conversations(alice) == [{"id": conversation, "title": "Leave question"}]
+        assert store.get_messages(alice, conversation)[1]["citations"] == [citation]
+        assert store.get_messages(bob, conversation) is None
+        assert not store.delete_conversation(bob, conversation)
+    finally:
+        assert store.delete_conversation(alice, conversation)

@@ -2,15 +2,18 @@
 
 Every endpoint needs a logged-in user, and only touches that user's documents.
 """
+import json
 import logging
 import os
 from functools import lru_cache
+from uuid import UUID
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.answer import answer, gemini
+from app.answer import gemini_stream, search_text, stream_answer
 from app.auth import get_user_id
 from app.documents import chunk_pages, extract_pages
 from app.store import MemoryStore, PostgresStore
@@ -30,11 +33,12 @@ def get_embedder():
 
 
 def get_llm():
-    return gemini
+    return gemini_stream
 
 
 class Question(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
+    conversation_id: UUID | None = None  # empty = start a new chat
 
 
 @app.get("/documents")
@@ -70,15 +74,64 @@ def delete(filename: str, user_id: str = Depends(get_user_id)):
     return {"deleted": filename}
 
 
+@app.get("/conversations")
+def list_conversations(user_id: str = Depends(get_user_id)):
+    return store.list_conversations(user_id)
+
+
+@app.get("/conversations/{conversation_id}/messages")
+def get_messages(conversation_id: UUID, user_id: str = Depends(get_user_id)):
+    messages = store.get_messages(user_id, str(conversation_id))
+    if messages is None:
+        raise HTTPException(404, "Conversation not found")
+    return messages
+
+
+@app.delete("/conversations/{conversation_id}")
+def delete_conversation(conversation_id: UUID, user_id: str = Depends(get_user_id)):
+    if not store.delete_conversation(user_id, str(conversation_id)):
+        raise HTTPException(404, "Conversation not found")
+    return {"deleted": str(conversation_id)}
+
+
+def error_message(error: Exception) -> str:
+    if isinstance(error, KeyError):
+        return "GEMINI_API_KEY is not set in backend/.env"
+    logging.getLogger("uvicorn.error").exception("Gemini request failed")
+    if getattr(error, "code", None) in (429, 503):
+        return "The AI model is busy or over quota. Try again shortly."
+    return "The AI service request failed"
+
+
 @app.post("/ask")
 def ask(body: Question, user_id: str = Depends(get_user_id), embedder=Depends(get_embedder), llm=Depends(get_llm)):
-    hits = store.search(user_id, embedder.encode([body.question])[0])
-    try:
-        return answer(body.question, hits, llm)
-    except KeyError:
-        raise HTTPException(503, "GEMINI_API_KEY is not set in backend/.env")
-    except Exception as error:
-        logging.getLogger("uvicorn.error").exception("Gemini request failed")
-        if getattr(error, "code", None) in (429, 503):
-            raise HTTPException(503, "The AI model is busy or over quota. Try again shortly.")
-        raise HTTPException(502, "The AI service request failed")
+    """Streams the answer as NDJSON: one JSON object per line.
+
+    {"type": "delta", "text": "..."}   a new piece of the answer
+    {"type": "done", "answer": ..., "citations": [...], "conversation_id": ...}
+    {"type": "error", "detail": "..."}
+    """
+    history = []
+    if body.conversation_id:
+        history = store.get_messages(user_id, str(body.conversation_id))
+        if history is None:
+            raise HTTPException(404, "Conversation not found")
+    hits = store.search(user_id, embedder.encode([search_text(body.question, history)])[0])
+
+    def events():
+        try:
+            for event in stream_answer(body.question, hits, llm, history):
+                if event["type"] == "done":
+                    # Saved only once the answer is complete, so a failed request leaves no half chat.
+                    conversation_id = str(body.conversation_id or store.create_conversation(user_id, body.question[:80]))
+                    store.add_messages(conversation_id, [
+                        {"role": "user", "content": body.question},
+                        {"role": "assistant", "content": event["answer"], "citations": event["citations"]},
+                    ])
+                    event["conversation_id"] = conversation_id
+                yield json.dumps(event) + "\n"
+        except Exception as error:
+            # The 200 status is already sent once streaming starts, so errors travel as an event.
+            yield json.dumps({"type": "error", "detail": error_message(error)}) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson")

@@ -15,6 +15,7 @@ class MemoryStore:
     def __init__(self):
         self.rows: list[tuple[str, Chunk, np.ndarray]] = []  # (user_id, chunk, vector)
         self.docs: dict[tuple[str, str], int] = {}  # (user_id, filename) -> pages
+        self.conversations: dict[str, dict] = {}
 
     def has(self, user_id: str, filename: str) -> bool:
         return (user_id, filename) in self.docs
@@ -41,6 +42,32 @@ class MemoryStore:
         best = np.argsort(scores)[::-1][:k]
         return [(mine[i][0], float(scores[i])) for i in best]
 
+    # --- chat history ---
+    def create_conversation(self, user_id: str, title: str) -> str:
+        import uuid
+
+        conversation_id = str(uuid.uuid4())
+        self.conversations[conversation_id] = {"user_id": user_id, "title": title, "messages": []}
+        return conversation_id
+
+    def list_conversations(self, user_id: str) -> list[dict]:
+        return [{"id": i, "title": c["title"]} for i, c in reversed(self.conversations.items()) if c["user_id"] == user_id]
+
+    def get_messages(self, user_id: str, conversation_id: str) -> list[dict] | None:
+        conversation = self.conversations.get(conversation_id)
+        if not conversation or conversation["user_id"] != user_id:
+            return None  # not found, or someone else's
+        return list(conversation["messages"])
+
+    def add_messages(self, conversation_id: str, messages: list[dict]) -> None:
+        self.conversations[conversation_id]["messages"] += messages
+
+    def delete_conversation(self, user_id: str, conversation_id: str) -> bool:
+        if self.get_messages(user_id, conversation_id) is None:
+            return False
+        del self.conversations[conversation_id]
+        return True
+
 
 class PostgresStore:
     def __init__(self, url: str):
@@ -50,9 +77,23 @@ class PostgresStore:
         self.url = url
         self.psycopg = psycopg
         self.register_vector = register_vector
-        with self.connect(register=False) as conn:
+        self.migrate()
+
+    def migrate(self):
+        """Apply each file in migrations/ once, in order, and remember it.
+
+        The advisory lock makes a second process (a reloading server, a test run)
+        wait instead of changing the same tables at the same time.
+        """
+        with self.connect(register=False) as conn, conn.transaction():
+            conn.execute("select pg_advisory_xact_lock(4242)")
+            conn.execute("create table if not exists schema_migrations (name text primary key)")
+            conn.execute("alter table schema_migrations enable row level security")
+            done = {row[0] for row in conn.execute("select name from schema_migrations")}
             for sql in sorted(Path(__file__).parent.parent.glob("migrations/*.sql")):
-                conn.execute(sql.read_text())
+                if sql.name not in done:
+                    conn.execute(sql.read_text())
+                    conn.execute("insert into schema_migrations (name) values (%s)", (sql.name,))
 
     def connect(self, register=True):
         # prepare_threshold=None: the Supabase pooler can't keep prepared statements.
@@ -107,3 +148,48 @@ class PostgresStore:
                 (vector, user_id, vector, k),
             ).fetchall()
         return [(Chunk(f, p, t), float(s)) for f, p, t, s in rows]
+
+    # --- chat history ---
+    def create_conversation(self, user_id: str, title: str) -> str:
+        with self.connect() as conn:
+            row = conn.execute(
+                "insert into conversations (user_id, title) values (%s, %s) returning id", (user_id, title)
+            ).fetchone()
+        return str(row[0])
+
+    def list_conversations(self, user_id: str) -> list[dict]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "select id, title from conversations where user_id = %s order by updated_at desc limit 50", (user_id,)
+            ).fetchall()
+        return [{"id": str(i), "title": t} for i, t in rows]
+
+    def get_messages(self, user_id: str, conversation_id: str) -> list[dict] | None:
+        with self.connect() as conn:
+            # Checking the owner first means a guessed id from another user returns nothing.
+            owner = conn.execute(
+                "select 1 from conversations where id = %s and user_id = %s", (conversation_id, user_id)
+            ).fetchone()
+            if owner is None:
+                return None
+            rows = conn.execute(
+                "select role, content, citations from messages where conversation_id = %s order by id",
+                (conversation_id,),
+            ).fetchall()
+        return [{"role": r, "content": c, "citations": cit} for r, c, cit in rows]
+
+    def add_messages(self, conversation_id: str, messages: list[dict]) -> None:
+        from psycopg.types.json import Jsonb
+
+        with self.connect() as conn, conn.transaction():
+            with conn.cursor() as cur:
+                cur.executemany(
+                    "insert into messages (conversation_id, role, content, citations) values (%s, %s, %s, %s)",
+                    [(conversation_id, m["role"], m["content"], Jsonb(m.get("citations", []))) for m in messages],
+                )
+            conn.execute("update conversations set updated_at = now() where id = %s", (conversation_id,))
+
+    def delete_conversation(self, user_id: str, conversation_id: str) -> bool:
+        with self.connect() as conn:
+            cur = conn.execute("delete from conversations where id = %s and user_id = %s", (conversation_id, user_id))
+            return cur.rowcount > 0
