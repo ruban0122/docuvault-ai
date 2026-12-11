@@ -1,7 +1,8 @@
 """Step 3 and 4: keep embeddings and find the closest ones to a question.
 
-MemoryStore is used by fast tests. PostgresStore keeps data in Supabase.
-Both have the same methods, so the rest of the app doesn't care which one it gets.
+Every method takes the user's id, so one user can never read or search
+another user's documents. MemoryStore is for fast tests; PostgresStore keeps
+data in Supabase. Both have the same methods.
 """
 from pathlib import Path
 
@@ -12,29 +13,33 @@ from app.documents import Chunk
 
 class MemoryStore:
     def __init__(self):
-        self.chunks: list[Chunk] = []
-        self.vectors: list[np.ndarray] = []
+        self.rows: list[tuple[str, Chunk, np.ndarray]] = []  # (user_id, chunk, vector)
+        self.docs: dict[tuple[str, str], int] = {}  # (user_id, filename) -> pages
 
-    def has(self, filename: str) -> bool:
-        return any(c.filename == filename for c in self.chunks)
+    def has(self, user_id: str, filename: str) -> bool:
+        return (user_id, filename) in self.docs
 
-    def list_documents(self) -> list[dict]:
-        pages: dict[str, set[int]] = {}
-        for chunk in self.chunks:
-            pages.setdefault(chunk.filename, set()).add(chunk.page)
-        return [{"filename": name, "pages": len(numbers)} for name, numbers in pages.items()]
+    def list_documents(self, user_id: str) -> list[dict]:
+        return [{"filename": f, "pages": p} for (u, f), p in self.docs.items() if u == user_id]
 
-    def add(self, filename: str, pages: int, chunks: list[Chunk], vectors) -> None:
-        self.chunks.extend(chunks)
-        self.vectors.extend(vectors)
+    def add(self, user_id: str, filename: str, pages: int, chunks: list[Chunk], vectors) -> None:
+        self.docs[(user_id, filename)] = pages
+        self.rows += [(user_id, c, v) for c, v in zip(chunks, vectors)]
 
-    def search(self, query: np.ndarray, k: int = 5) -> list[tuple[Chunk, float]]:
-        if not self.chunks:
+    def delete(self, user_id: str, filename: str) -> bool:
+        if self.docs.pop((user_id, filename), None) is None:
+            return False
+        self.rows = [r for r in self.rows if (r[0], r[1].filename) != (user_id, filename)]
+        return True
+
+    def search(self, user_id: str, query: np.ndarray, k: int = 5) -> list[tuple[Chunk, float]]:
+        mine = [(c, v) for u, c, v in self.rows if u == user_id]
+        if not mine:
             return []
         # Vectors have length 1, so the dot product is the cosine similarity.
-        scores = np.stack(self.vectors) @ query
+        scores = np.stack([v for _, v in mine]) @ query
         best = np.argsort(scores)[::-1][:k]
-        return [(self.chunks[i], float(scores[i])) for i in best]
+        return [(mine[i][0], float(scores[i])) for i in best]
 
 
 class PostgresStore:
@@ -56,20 +61,26 @@ class PostgresStore:
             self.register_vector(conn)  # lets us pass numpy arrays as vectors
         return conn
 
-    def has(self, filename: str) -> bool:
+    def has(self, user_id: str, filename: str) -> bool:
         with self.connect() as conn:
-            return conn.execute("select 1 from documents where filename = %s", (filename,)).fetchone() is not None
+            row = conn.execute(
+                "select 1 from documents where user_id = %s and filename = %s", (user_id, filename)
+            ).fetchone()
+        return row is not None
 
-    def list_documents(self) -> list[dict]:
+    def list_documents(self, user_id: str) -> list[dict]:
         with self.connect() as conn:
-            rows = conn.execute("select filename, pages from documents order by created_at").fetchall()
+            rows = conn.execute(
+                "select filename, pages from documents where user_id = %s order by created_at", (user_id,)
+            ).fetchall()
         return [{"filename": f, "pages": p} for f, p in rows]
 
-    def add(self, filename: str, pages: int, chunks: list[Chunk], vectors) -> None:
+    def add(self, user_id: str, filename: str, pages: int, chunks: list[Chunk], vectors) -> None:
         # One transaction: either the document and all its chunks are saved, or nothing.
         with self.connect() as conn, conn.transaction():
             doc_id = conn.execute(
-                "insert into documents (filename, pages) values (%s, %s) returning id", (filename, pages)
+                "insert into documents (user_id, filename, pages) values (%s, %s, %s) returning id",
+                (user_id, filename, pages),
             ).fetchone()[0]
             with conn.cursor() as cur:
                 cur.executemany(
@@ -77,13 +88,22 @@ class PostgresStore:
                     [(doc_id, c.page, c.text, np.asarray(v, dtype=np.float32)) for c, v in zip(chunks, vectors)],
                 )
 
-    def search(self, query: np.ndarray, k: int = 5) -> list[tuple[Chunk, float]]:
+    def delete(self, user_id: str, filename: str) -> bool:
+        # "on delete cascade" in the schema removes the chunks too.
+        with self.connect() as conn:
+            cur = conn.execute("delete from documents where user_id = %s and filename = %s", (user_id, filename))
+            return cur.rowcount > 0
+
+    def search(self, user_id: str, query: np.ndarray, k: int = 5) -> list[tuple[Chunk, float]]:
         # <=> is pgvector's cosine distance; similarity = 1 - distance.
+        # The where clause is the isolation: only this user's chunks are considered.
+        vector = np.asarray(query, dtype=np.float32)
         with self.connect() as conn:
             rows = conn.execute(
                 """select d.filename, c.page, c.text, 1 - (c.embedding <=> %s) as score
                    from chunks c join documents d on d.id = c.document_id
+                   where d.user_id = %s
                    order by c.embedding <=> %s limit %s""",
-                (np.asarray(query, dtype=np.float32),) * 2 + (k,),
+                (vector, user_id, vector, k),
             ).fetchall()
         return [(Chunk(f, p, t), float(s)) for f, p, t, s in rows]

@@ -8,3 +8,4 @@ google-genai
 numpy
 psycopg[binary]
 pgvector
+httpx
