@@ -1,15 +1,34 @@
 "use client";
 
+import type { Session } from "@supabase/supabase-js";
 import { Loader2, SendHorizontal } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
+import { AuthForm } from "@/components/auth-form";
 import { Message, type ChatMessage } from "@/components/message";
 import { Sidebar } from "@/components/sidebar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ask, listDocuments, uploadDocument, type Doc } from "@/lib/api";
+import { ask, deleteDocument, listDocuments, uploadDocument, type Doc } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
 
-export default function Home() {
+export default function Page() {
+  // undefined = still checking, null = logged out
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  if (session === undefined) return null;
+  if (!session) return <AuthForm />;
+  // key: a different user gets a fresh workspace with no leftover messages.
+  return <Workspace key={session.user.id} email={session.user.email ?? ""} />;
+}
+
+function Workspace({ email }: { email: string }) {
   const [documents, setDocuments] = useState<Doc[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState("");
@@ -38,6 +57,17 @@ export default function Home() {
     setUploading(false);
   }
 
+  async function remove(filename: string) {
+    if (!confirm(`Delete ${filename}? This cannot be undone.`)) return;
+    setUploadError("");
+    try {
+      await deleteDocument(filename);
+      setDocuments(await listDocuments());
+    } catch (error) {
+      setUploadError((error as Error).message);
+    }
+  }
+
   const canAsk = documents.length > 0 && !asking && question.trim().length >= 3;
 
   function add(message: Omit<ChatMessage, "id">) {
@@ -63,7 +93,14 @@ export default function Home() {
 
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <Sidebar documents={documents} uploading={uploading} error={uploadError} onUpload={upload} />
+      <Sidebar
+        documents={documents}
+        uploading={uploading}
+        error={uploadError}
+        email={email}
+        onUpload={upload}
+        onDelete={remove}
+      />
 
       <main className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 overflow-y-auto p-4" aria-live="polite">

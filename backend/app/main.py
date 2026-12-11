@@ -1,6 +1,6 @@
 """The web API. Run with: uvicorn app.main:app --reload
 
-Step 1 has no login yet: run it on your own machine only.
+Every endpoint needs a logged-in user, and only touches that user's documents.
 """
 import logging
 import os
@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from app.answer import answer, gemini
+from app.auth import get_user_id
 from app.documents import chunk_pages, extract_pages
 from app.store import MemoryStore, PostgresStore
 
@@ -37,13 +38,14 @@ class Question(BaseModel):
 
 
 @app.get("/documents")
-def list_documents():
-    return store.list_documents()
+def list_documents(user_id: str = Depends(get_user_id)):
+    return store.list_documents(user_id)
 
 
 @app.post("/documents")
-def upload(file: UploadFile, embedder=Depends(get_embedder)):
-    if store.has(file.filename):
+def upload(file: UploadFile, user_id: str = Depends(get_user_id), embedder=Depends(get_embedder)):
+    filename = (file.filename or "document.pdf")[:200]
+    if store.has(user_id, filename):
         raise HTTPException(409, "A file with this name is already uploaded")
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
@@ -56,14 +58,21 @@ def upload(file: UploadFile, embedder=Depends(get_embedder)):
         raise HTTPException(422, "Could not read this PDF")
     if not pages:
         raise HTTPException(422, "No text found (scanned PDFs are not supported yet)")
-    chunks = chunk_pages(file.filename, pages, embedder.tokenizer)
-    store.add(file.filename, len(pages), chunks, embedder.encode([c.text for c in chunks]))
-    return {"filename": file.filename, "pages": len(pages), "chunks": len(chunks)}
+    chunks = chunk_pages(filename, pages, embedder.tokenizer)
+    store.add(user_id, filename, len(pages), chunks, embedder.encode([c.text for c in chunks]))
+    return {"filename": filename, "pages": len(pages), "chunks": len(chunks)}
+
+
+@app.delete("/documents/{filename}")
+def delete(filename: str, user_id: str = Depends(get_user_id)):
+    if not store.delete(user_id, filename):
+        raise HTTPException(404, "Document not found")
+    return {"deleted": filename}
 
 
 @app.post("/ask")
-def ask(body: Question, embedder=Depends(get_embedder), llm=Depends(get_llm)):
-    hits = store.search(embedder.encode([body.question])[0])
+def ask(body: Question, user_id: str = Depends(get_user_id), embedder=Depends(get_embedder), llm=Depends(get_llm)):
+    hits = store.search(user_id, embedder.encode([body.question])[0])
     try:
         return answer(body.question, hits, llm)
     except KeyError:

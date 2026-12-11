@@ -1,10 +1,11 @@
 "use client";
 
-import { FileText, Loader2, Moon, Sun, Upload, Vault } from "lucide-react";
+import { FileText, Loader2, LogOut, Moon, Sun, Trash2, Upload, Vault } from "lucide-react";
 import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { Doc } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
 
 function toggleTheme() {
   const dark = document.documentElement.classList.toggle("dark");
@@ -15,10 +16,12 @@ type Props = {
   documents: Doc[];
   uploading: boolean;
   error: string;
+  email: string;
   onUpload: (file: File) => void;
+  onDelete: (filename: string) => void;
 };
 
-export function Sidebar({ documents, uploading, error, onUpload }: Props) {
+export function Sidebar({ documents, uploading, error, email, onUpload, onDelete }: Props) {
   const input = useRef<HTMLInputElement>(null);
 
   return (
@@ -61,9 +64,19 @@ export function Sidebar({ documents, uploading, error, onUpload }: Props) {
               <FileText className="size-4 shrink-0 text-primary" />
               <span className="truncate" title={doc.filename}>{doc.filename}</span>
               <span className="ml-auto shrink-0 text-xs text-muted-foreground">{doc.pages} p.</span>
+              <Button variant="ghost" size="icon-xs" aria-label={`Delete ${doc.filename}`} onClick={() => onDelete(doc.filename)}>
+                <Trash2 />
+              </Button>
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="mt-auto flex items-center gap-2 border-t pt-3 text-sm">
+        <span className="truncate text-muted-foreground" title={email}>{email}</span>
+        <Button variant="ghost" size="sm" className="ml-auto" onClick={() => supabase.auth.signOut()}>
+          <LogOut /> Log out
+        </Button>
       </div>
     </aside>
   );

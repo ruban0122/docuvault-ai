@@ -2,6 +2,7 @@
 from io import BytesIO
 
 import pytest
+from fastapi import Header
 from fastapi.testclient import TestClient
 from reportlab.pdfgen import canvas
 
@@ -21,10 +22,17 @@ def make_pdf(pages):
     return buffer.getvalue()
 
 
+def fake_user(x_test_user: str = Header("alice")):
+    """Stands in for the real login check; the X-Test-User header picks the user."""
+    return x_test_user
+
+
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setattr(main, "store", MemoryStore())
     main.app.dependency_overrides[main.get_llm] = lambda: lambda prompt: "You get 14 days. [1]"
+    # Pretend to be a logged-in user; the "X-Test-User" header picks which one.
+    main.app.dependency_overrides[main.get_user_id] = fake_user
     yield TestClient(main.app)
     main.app.dependency_overrides.clear()
 
@@ -85,3 +93,29 @@ def test_lists_documents_and_rejects_duplicates(client):
     client.post("/documents", files={"file": ("a.pdf", pdf)})
     assert client.get("/documents").json() == [{"filename": "a.pdf", "pages": 1}]
     assert client.post("/documents", files={"file": ("a.pdf", pdf)}).status_code == 409
+
+
+def test_users_cannot_see_search_or_delete_each_others_documents(client):
+    client.post("/documents", files={"file": ("secret.pdf", make_pdf(["Alice salary is 9000."]))})
+    bob = {"X-Test-User": "bob"}
+    assert client.get("/documents", headers=bob).json() == []
+    asked = client.post("/ask", json={"question": "What is Alice salary?"}, headers=bob).json()
+    assert asked["answer"] == NOT_FOUND and asked["citations"] == []
+    assert client.delete("/documents/secret.pdf", headers=bob).status_code == 404
+    assert client.get("/documents").json() == [{"filename": "secret.pdf", "pages": 1}]
+    # Bob may use the same filename for his own file.
+    assert client.post("/documents", files={"file": ("secret.pdf", make_pdf(["Bob notes."]))}, headers=bob).status_code == 200
+
+
+def test_owner_can_delete(client):
+    client.post("/documents", files={"file": ("a.pdf", make_pdf(["Leave is 14 days."]))})
+    assert client.delete("/documents/a.pdf").status_code == 200
+    assert client.get("/documents").json() == []
+
+
+def test_requests_without_a_login_token_are_rejected():
+    main.app.dependency_overrides.clear()
+    plain = TestClient(main.app)
+    assert plain.get("/documents").status_code == 401
+    assert plain.post("/ask", json={"question": "anything?"}).status_code == 401
+    assert plain.get("/documents", headers={"Authorization": "Bearer not-a-real-token"}).status_code == 401
