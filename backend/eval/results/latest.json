@@ -1,0 +1,758 @@
+[
+ {
+  "id": "q01",
+  "question": "How long is the probation period for new permanent employees?",
+  "expected_page": 3,
+  "retrieved": [
+   [
+    3,
+    0.488
+   ],
+   [
+    5,
+    0.32
+   ],
+   [
+    4,
+    0.309
+   ],
+   [
+    3,
+    0.308
+   ],
+   [
+    2,
+    0.277
+   ]
+  ],
+  "retrieval_ms": 8.8,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "New permanent employees normally serve a three-month probation period [1].",
+  "raw": "New permanent employees normally serve a three-month probation period [1].",
+  "cited_pages": [
+   3
+  ],
+  "answer_ms": 3303,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q02",
+  "question": "What are the normal office hours?",
+  "expected_page": 3,
+  "retrieved": [
+   [
+    3,
+    0.513
+   ],
+   [
+    3,
+    0.482
+   ],
+   [
+    5,
+    0.285
+   ],
+   [
+    5,
+    0.265
+   ],
+   [
+    2,
+    0.26
+   ]
+  ],
+  "retrieval_ms": 7.9,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Normal office hours are Monday to Friday, 9:00 a.m. to 6:00 p.m., with an unpaid lunch break from 1:00 p.m. to 2:00 p.m. [1]",
+  "raw": "Normal office hours are Monday to Friday, 9:00 a.m. to 6:00 p.m., with an unpaid lunch break from 1:00 p.m. to 2:00 p.m. [1]",
+  "cited_pages": [
+   3
+  ],
+  "answer_ms": 2380,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q03",
+  "question": "How many remote working days per week can I request?",
+  "expected_page": 3,
+  "retrieved": [
+   [
+    3,
+    0.577
+   ],
+   [
+    3,
+    0.366
+   ],
+   [
+    5,
+    0.312
+   ],
+   [
+    5,
+    0.284
+   ],
+   [
+    4,
+    0.259
+   ]
+  ],
+  "retrieval_ms": 10.8,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Eligible employees may request up to two remote working days per week, subject to manager approval and business requirements [1].",
+  "raw": "Eligible employees may request up to two remote working days per week, subject to manager approval and business requirements [1].",
+  "cited_pages": [
+   3
+  ],
+  "answer_ms": 1297,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q04",
+  "question": "If I am going to be late, by what time must I tell my manager?",
+  "expected_page": 3,
+  "retrieved": [
+   [
+    3,
+    0.499
+   ],
+   [
+    3,
+    0.404
+   ],
+   [
+    5,
+    0.253
+   ],
+   [
+    4,
+    0.211
+   ],
+   [
+    7,
+    0.204
+   ]
+  ],
+  "retrieval_ms": 10.9,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "If you are unable to report to work on time, you must notify your direct manager before 9:00 a.m. or as soon as reasonably possible [1].",
+  "raw": "If you are unable to report to work on time, you must notify your direct manager before 9:00 a.m. or as soon as reasonably possible [1].",
+  "cited_pages": [
+   3
+  ],
+  "answer_ms": 2005,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q05",
+  "question": "On which day of the month is salary paid?",
+  "expected_page": 4,
+  "retrieved": [
+   [
+    5,
+    0.328
+   ],
+   [
+    4,
+    0.311
+   ],
+   [
+    4,
+    0.309
+   ],
+   [
+    8,
+    0.218
+   ],
+   [
+    2,
+    0.204
+   ]
+  ],
+  "retrieval_ms": 8.1,
+  "retrieval_hit": true,
+  "reciprocal_rank": 0.5,
+  "evidence_hit": true,
+  "answer": "Monthly salary is normally credited on the 28th of each month, or the preceding working day if the 28th is a non-working day [3].",
+  "raw": "Monthly salary is normally credited on the 28th of each month, or the preceding working day if the 28th is a non-working day [3].",
+  "cited_pages": [
+   4
+  ],
+  "answer_ms": 1546,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q06",
+  "question": "What is the yearly outpatient medical reimbursement limit?",
+  "expected_page": 4,
+  "retrieved": [
+   [
+    4,
+    0.545
+   ],
+   [
+    4,
+    0.427
+   ],
+   [
+    5,
+    0.324
+   ],
+   [
+    5,
+    0.309
+   ],
+   [
+    3,
+    0.159
+   ]
+  ],
+  "retrieval_ms": 8.6,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "The yearly outpatient medical reimbursement limit is RM 1,000 per calendar year [1]. This limit applies to confirmed employees for eligible consultations and prescribed medication, provided they submit itemised receipts within 30 days of treatment [1].",
+  "raw": "The yearly outpatient medical reimbursement limit is RM 1,000 per calendar year [1]. This limit applies to confirmed employees for eligible consultations and prescribed medication, provided they submit itemised receipts within 30 days of treatment [1].",
+  "cited_pages": [
+   4
+  ],
+  "answer_ms": 2058,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q07",
+  "question": "What is the annual training allowance?",
+  "expected_page": 4,
+  "retrieved": [
+   [
+    4,
+    0.609
+   ],
+   [
+    4,
+    0.476
+   ],
+   [
+    5,
+    0.289
+   ],
+   [
+    2,
+    0.276
+   ],
+   [
+    3,
+    0.241
+   ]
+  ],
+  "retrieval_ms": 7.7,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Confirmed employees may apply for a training allowance of up to RM 1,500 per calendar year for approved courses, professional examinations, and certifications, subject to prior written approval before enrolment or purchase [1].",
+  "raw": "Confirmed employees may apply for a training allowance of up to RM 1,500 per calendar year for approved courses, professional examinations, and certifications, subject to prior written approval before enrolment or purchase [1].",
+  "cited_pages": [
+   4
+  ],
+  "answer_ms": 6103,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q08",
+  "question": "How much is reimbursed per kilometre for business travel by personal car?",
+  "expected_page": 4,
+  "retrieved": [
+   [
+    4,
+    0.606
+   ],
+   [
+    4,
+    0.394
+   ],
+   [
+    5,
+    0.157
+   ],
+   [
+    5,
+    0.151
+   ],
+   [
+    2,
+    0.138
+   ]
+  ],
+  "retrieval_ms": 8.9,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Approved business travel by personal car is reimbursed at RM 0.60 per kilometre [1].",
+  "raw": "Approved business travel by personal car is reimbursed at RM 0.60 per kilometre [1].",
+  "cited_pages": [
+   4
+  ],
+  "answer_ms": 1008,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q09",
+  "question": "What is the deadline for submitting expense claims?",
+  "expected_page": 4,
+  "retrieved": [
+   [
+    4,
+    0.318
+   ],
+   [
+    4,
+    0.271
+   ],
+   [
+    3,
+    0.268
+   ],
+   [
+    5,
+    0.236
+   ],
+   [
+    3,
+    0.228
+   ]
+  ],
+  "retrieval_ms": 8.4,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Expense claims must be submitted by the 5th of the following month [1].",
+  "raw": "Expense claims must be submitted by the 5th of the following month [1].",
+  "cited_pages": [
+   4
+  ],
+  "answer_ms": 7666,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q10",
+  "question": "How many days of annual leave does someone with three years of service get?",
+  "expected_page": 5,
+  "retrieved": [
+   [
+    5,
+    0.539
+   ],
+   [
+    5,
+    0.468
+   ],
+   [
+    3,
+    0.381
+   ],
+   [
+    3,
+    0.378
+   ],
+   [
+    4,
+    0.36
+   ]
+  ],
+  "retrieval_ms": 9.1,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Employees with two to less than five years of service receive 16 days of annual leave per year [1].",
+  "raw": "Employees with two to less than five years of service receive 16 days of annual leave per year [1].",
+  "cited_pages": [
+   5
+  ],
+  "answer_ms": 2047,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q11",
+  "question": "Can I carry forward unused annual leave to next year?",
+  "expected_page": 5,
+  "retrieved": [
+   [
+    5,
+    0.443
+   ],
+   [
+    5,
+    0.405
+   ],
+   [
+    4,
+    0.355
+   ],
+   [
+    8,
+    0.336
+   ],
+   [
+    4,
+    0.247
+   ]
+  ],
+  "retrieval_ms": 6.6,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Yes, up to five unused annual leave days may be carried forward for use by 31 March, without overriding statutory rights [1].",
+  "raw": "Yes, up to five unused annual leave days may be carried forward for use by 31 March, without overriding statutory rights [1].",
+  "cited_pages": [
+   5
+  ],
+  "answer_ms": 1799,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q12",
+  "question": "How far in advance must planned leave be requested?",
+  "expected_page": 5,
+  "retrieved": [
+   [
+    5,
+    0.506
+   ],
+   [
+    5,
+    0.466
+   ],
+   [
+    3,
+    0.431
+   ],
+   [
+    3,
+    0.372
+   ],
+   [
+    8,
+    0.366
+   ]
+  ],
+  "retrieval_ms": 7.0,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Planned leave must be requested through the HR portal at least seven calendar days in advance [1].",
+  "raw": "Planned leave must be requested through the HR portal at least seven calendar days in advance [1].",
+  "cited_pages": [
+   5
+  ],
+  "answer_ms": 4653,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q13",
+  "question": "How many days of compassionate leave are given when an immediate family member dies?",
+  "expected_page": 5,
+  "retrieved": [
+   [
+    5,
+    0.582
+   ],
+   [
+    5,
+    0.342
+   ],
+   [
+    4,
+    0.202
+   ],
+   [
+    8,
+    0.174
+   ],
+   [
+    4,
+    0.164
+   ]
+  ],
+  "retrieval_ms": 7.8,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "The company provides three paid working days of compassionate leave per event involving the death of an immediate family member [1].",
+  "raw": "The company provides three paid working days of compassionate leave per event involving the death of an immediate family member [1].",
+  "cited_pages": [
+   5
+  ],
+  "answer_ms": 4759,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q14",
+  "question": "How often are formal performance reviews held?",
+  "expected_page": 7,
+  "retrieved": [
+   [
+    7,
+    0.408
+   ],
+   [
+    3,
+    0.317
+   ],
+   [
+    4,
+    0.236
+   ],
+   [
+    3,
+    0.206
+   ],
+   [
+    7,
+    0.146
+   ]
+  ],
+  "retrieval_ms": 7.4,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "Formal performance reviews are held twice yearly, normally in June and December [1].",
+  "raw": "Formal performance reviews are held twice yearly, normally in June and December [1].",
+  "cited_pages": [
+   7
+  ],
+  "answer_ms": 796,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q15",
+  "question": "How quickly does HR acknowledge a grievance?",
+  "expected_page": 7,
+  "retrieved": [
+   [
+    7,
+    0.507
+   ],
+   [
+    7,
+    0.502
+   ],
+   [
+    8,
+    0.424
+   ],
+   [
+    3,
+    0.417
+   ],
+   [
+    5,
+    0.351
+   ]
+  ],
+  "retrieval_ms": 6.4,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "HR aims to acknowledge grievances within two working days [1, 2].",
+  "raw": "HR aims to acknowledge grievances within two working days [1, 2].",
+  "cited_pages": [
+   7
+  ],
+  "answer_ms": 8352,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q16",
+  "question": "Can I paste customer data into an AI chatbot for my work?",
+  "expected_page": 6,
+  "retrieved": [
+   [
+    6,
+    0.403
+   ],
+   [
+    6,
+    0.184
+   ],
+   [
+    1,
+    0.122
+   ],
+   [
+    3,
+    0.086
+   ],
+   [
+    4,
+    0.086
+   ]
+  ],
+  "retrieval_ms": 7.9,
+  "retrieval_hit": true,
+  "reciprocal_rank": 1.0,
+  "evidence_hit": true,
+  "answer": "No, you cannot enter customer data into unapproved AI tools [1]. The policy states that only approved AI services may be used for company work, and you must not enter customer data, private employee information, access tokens, or proprietary source code into unapproved tools [1].",
+  "raw": "No, you cannot enter customer data into unapproved AI tools [1]. The policy states that only approved AI services may be used for company work, and you must not enter customer data, private employee information, access tokens, or proprietary source code into unapproved tools [1].",
+  "cited_pages": [
+   6
+  ],
+  "answer_ms": 7326,
+  "correct": true,
+  "citation_correct": true
+ },
+ {
+  "id": "q17",
+  "question": "What is the company dress code?",
+  "expected_page": null,
+  "retrieved": [
+   [
+    2,
+    0.346
+   ],
+   [
+    6,
+    0.278
+   ],
+   [
+    4,
+    0.262
+   ],
+   [
+    6,
+    0.221
+   ],
+   [
+    4,
+    0.217
+   ]
+  ],
+  "retrieval_ms": 7.1,
+  "answer": "I couldn't find enough information in your documents to answer that.",
+  "raw": "INSUFFICIENT",
+  "cited_pages": [],
+  "answer_ms": 12065,
+  "correct": true
+ },
+ {
+  "id": "q18",
+  "question": "Does the company pay for gym memberships?",
+  "expected_page": null,
+  "retrieved": [
+   [
+    4,
+    0.289
+   ],
+   [
+    4,
+    0.288
+   ],
+   [
+    2,
+    0.163
+   ],
+   [
+    5,
+    0.161
+   ],
+   [
+    8,
+    0.139
+   ]
+  ],
+  "retrieval_ms": 7.8,
+  "answer": "I couldn't find enough information in your documents to answer that.",
+  "raw": "INSUFFICIENT",
+  "cited_pages": [],
+  "answer_ms": 1401,
+  "correct": true
+ },
+ {
+  "id": "q19",
+  "question": "Who is the CEO of Meridian Digital Solutions?",
+  "expected_page": null,
+  "retrieved": [
+   [
+    1,
+    0.572
+   ],
+   [
+    2,
+    0.451
+   ],
+   [
+    6,
+    0.423
+   ],
+   [
+    8,
+    0.411
+   ],
+   [
+    4,
+    0.379
+   ]
+  ],
+  "retrieval_ms": 7.4,
+  "answer": "I couldn't find enough information in your documents to answer that.",
+  "raw": "INSUFFICIENT",
+  "cited_pages": [],
+  "answer_ms": 1122,
+  "correct": true
+ },
+ {
+  "id": "q20",
+  "question": "What was the company's revenue last year?",
+  "expected_page": null,
+  "retrieved": [
+   [
+    4,
+    0.266
+   ],
+   [
+    4,
+    0.216
+   ],
+   [
+    2,
+    0.164
+   ],
+   [
+    1,
+    0.157
+   ],
+   [
+    5,
+    0.111
+   ]
+  ],
+  "retrieval_ms": 8.0,
+  "answer": "I couldn't find enough information in your documents to answer that.",
+  "raw": "INSUFFICIENT",
+  "cited_pages": [],
+  "answer_ms": 1308,
+  "correct": true
+ }
+]

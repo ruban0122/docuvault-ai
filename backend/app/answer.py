@@ -109,8 +109,10 @@ def relevant(hits, min_score=0.2):
 def finish(text, hits) -> dict:
     text = text.strip()
     log.info("model reply: %s", text[:200])
-    # Only accept citation numbers that point at a source we really sent.
-    cited = sorted({int(n) for n in re.findall(r"\[(\d+)\]", text)} & set(range(1, len(hits) + 1)))
+    # Models write citations as [1], [1][2] or [1, 2]; read every number inside brackets.
+    # Only accept numbers that point at a source we really sent.
+    numbers = {int(n) for group in re.findall(r"\[([\d,\s]+)\]", text) for n in re.findall(r"\d+", group)}
+    cited = sorted(numbers & set(range(1, len(hits) + 1)))
     if not cited or text == INSUFFICIENT:
         return {"answer": NOT_FOUND, "citations": []}
     citations = [
@@ -120,11 +122,11 @@ def finish(text, hits) -> dict:
     return {"answer": text, "citations": citations}
 
 
-def answer(question, hits, llm=gemini, history=()) -> dict:
-    hits = relevant(hits)
-    if not hits:
-        return finish("", [])
-    return finish(llm(build_prompt(question, hits, history)), hits)
+def answer(question, hits, llm=gemini, history=(), min_score=0.2, raw=False):
+    hits = relevant(hits, min_score)
+    text = llm(build_prompt(question, hits, history)) if hits else ""
+    # raw=True also returns the model's own words, before our citation check.
+    return (finish(text, hits), text) if raw else finish(text, hits)
 
 
 def stream_answer(question, hits, llm_stream=gemini_stream, history=()):

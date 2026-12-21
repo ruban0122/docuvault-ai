@@ -1,0 +1,26 @@
+{
+  "document": "samples/sample_employee_handbook.pdf",
+  "notes": "page = the page that holds the answer (null = the handbook does not answer it, so the app should refuse). must_contain = every group must appear in the answer; a group is a list of accepted spellings.",
+  "questions": [
+    {"id": "q01", "question": "How long is the probation period for new permanent employees?", "page": 3, "must_contain": [["three-month", "three months", "3 months", "3-month"]]},
+    {"id": "q02", "question": "What are the normal office hours?", "page": 3, "must_contain": [["9:00", "9 a.m", "9am"], ["6:00", "6 p.m", "6pm"]]},
+    {"id": "q03", "question": "How many remote working days per week can I request?", "page": 3, "must_contain": [["two", "2"]]},
+    {"id": "q04", "question": "If I am going to be late, by what time must I tell my manager?", "page": 3, "must_contain": [["9:00", "9 a.m", "9am"]]},
+    {"id": "q05", "question": "On which day of the month is salary paid?", "page": 4, "must_contain": [["28"]]},
+    {"id": "q06", "question": "What is the yearly outpatient medical reimbursement limit?", "page": 4, "must_contain": [["1000"]]},
+    {"id": "q07", "question": "What is the annual training allowance?", "page": 4, "must_contain": [["1500"]]},
+    {"id": "q08", "question": "How much is reimbursed per kilometre for business travel by personal car?", "page": 4, "must_contain": [["0.60", "0.6", "60 sen"]]},
+    {"id": "q09", "question": "What is the deadline for submitting expense claims?", "page": 4, "must_contain": [["5th", "fifth", "5 of"]]},
+    {"id": "q10", "question": "How many days of annual leave does someone with three years of service get?", "page": 5, "must_contain": [["16", "sixteen"]]},
+    {"id": "q11", "question": "Can I carry forward unused annual leave to next year?", "page": 5, "must_contain": [["five", "5"], ["31 march", "march 31"]]},
+    {"id": "q12", "question": "How far in advance must planned leave be requested?", "page": 5, "must_contain": [["seven", "7"]]},
+    {"id": "q13", "question": "How many days of compassionate leave are given when an immediate family member dies?", "page": 5, "must_contain": [["three", "3"]]},
+    {"id": "q14", "question": "How often are formal performance reviews held?", "page": 7, "must_contain": [["twice", "two times", "2 times"]]},
+    {"id": "q15", "question": "How quickly does HR acknowledge a grievance?", "page": 7, "must_contain": [["two working days", "2 working days"]]},
+    {"id": "q16", "question": "Can I paste customer data into an AI chatbot for my work?", "page": 6, "must_contain": [["approved", "unapproved", "not"]]},
+    {"id": "q17", "question": "What is the company dress code?", "page": null, "must_contain": []},
+    {"id": "q18", "question": "Does the company pay for gym memberships?", "page": null, "must_contain": []},
+    {"id": "q19", "question": "Who is the CEO of Meridian Digital Solutions?", "page": null, "must_contain": []},
+    {"id": "q20", "question": "What was the company's revenue last year?", "page": null, "must_contain": []}
+  ]
+}
