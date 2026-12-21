@@ -22,7 +22,8 @@ load_dotenv()
 app = FastAPI(title="DocuVault AI")
 # Saved in Supabase when DATABASE_URL is set, otherwise kept in memory.
 store = PostgresStore(os.environ["DATABASE_URL"]) if os.getenv("DATABASE_URL") else MemoryStore()
-MAX_BYTES = 10 * 1024 * 1024
+# Vercel refuses request bodies over 4.5 MB, so files stay safely below that.
+MAX_BYTES = 4 * 1024 * 1024
 
 
 def limit(name: str, default: int) -> int:
@@ -93,7 +94,7 @@ def upload(file: UploadFile, user_id: str = Depends(get_user_id), embedder=Depen
 def process_upload(file, filename, user_id, embedder):
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
-        raise HTTPException(413, "File is larger than 10 MB")
+        raise HTTPException(413, "File is larger than 4 MB")
     if not data.startswith(b"%PDF"):
         raise HTTPException(415, "Only PDF files are supported for now")
     try:
