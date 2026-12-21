@@ -25,7 +25,7 @@
     0.277
    ]
   ],
-  "retrieval_ms": 8.8,
+  "retrieval_ms": 2.6,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -64,7 +64,7 @@
     0.26
    ]
   ],
-  "retrieval_ms": 7.9,
+  "retrieval_ms": 2.3,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -103,7 +103,7 @@
     0.259
    ]
   ],
-  "retrieval_ms": 10.8,
+  "retrieval_ms": 2.6,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -142,7 +142,7 @@
     0.204
    ]
   ],
-  "retrieval_ms": 10.9,
+  "retrieval_ms": 2.8,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -181,7 +181,7 @@
     0.204
    ]
   ],
-  "retrieval_ms": 8.1,
+  "retrieval_ms": 2.1,
   "retrieval_hit": true,
   "reciprocal_rank": 0.5,
   "evidence_hit": true,
@@ -220,7 +220,7 @@
     0.159
    ]
   ],
-  "retrieval_ms": 8.6,
+  "retrieval_ms": 2.5,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -259,7 +259,7 @@
     0.241
    ]
   ],
-  "retrieval_ms": 7.7,
+  "retrieval_ms": 2.1,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -298,7 +298,7 @@
     0.138
    ]
   ],
-  "retrieval_ms": 8.9,
+  "retrieval_ms": 2.9,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -337,7 +337,7 @@
     0.228
    ]
   ],
-  "retrieval_ms": 8.4,
+  "retrieval_ms": 2.5,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -376,7 +376,7 @@
     0.36
    ]
   ],
-  "retrieval_ms": 9.1,
+  "retrieval_ms": 2.4,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -415,7 +415,7 @@
     0.247
    ]
   ],
-  "retrieval_ms": 6.6,
+  "retrieval_ms": 2.2,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -454,7 +454,7 @@
     0.366
    ]
   ],
-  "retrieval_ms": 7.0,
+  "retrieval_ms": 2.1,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -493,7 +493,7 @@
     0.164
    ]
   ],
-  "retrieval_ms": 7.8,
+  "retrieval_ms": 2.4,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -532,7 +532,7 @@
     0.146
    ]
   ],
-  "retrieval_ms": 7.4,
+  "retrieval_ms": 1.9,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -571,7 +571,7 @@
     0.351
    ]
   ],
-  "retrieval_ms": 6.4,
+  "retrieval_ms": 2.2,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -610,7 +610,7 @@
     0.086
    ]
   ],
-  "retrieval_ms": 7.9,
+  "retrieval_ms": 2.4,
   "retrieval_hit": true,
   "reciprocal_rank": 1.0,
   "evidence_hit": true,
@@ -649,7 +649,7 @@
     0.217
    ]
   ],
-  "retrieval_ms": 7.1,
+  "retrieval_ms": 2.1,
   "answer": "I couldn't find enough information in your documents to answer that.",
   "raw": "INSUFFICIENT",
   "cited_pages": [],
@@ -682,7 +682,7 @@
     0.139
    ]
   ],
-  "retrieval_ms": 7.8,
+  "retrieval_ms": 2.0,
   "answer": "I couldn't find enough information in your documents to answer that.",
   "raw": "INSUFFICIENT",
   "cited_pages": [],
@@ -715,7 +715,7 @@
     0.379
    ]
   ],
-  "retrieval_ms": 7.4,
+  "retrieval_ms": 1.9,
   "answer": "I couldn't find enough information in your documents to answer that.",
   "raw": "INSUFFICIENT",
   "cited_pages": [],
@@ -748,7 +748,7 @@
     0.111
    ]
   ],
-  "retrieval_ms": 8.0,
+  "retrieval_ms": 2.0,
   "answer": "I couldn't find enough information in your documents to answer that.",
   "raw": "INSUFFICIENT",
   "cited_pages": [],

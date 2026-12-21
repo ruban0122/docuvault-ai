@@ -3,7 +3,7 @@ uvicorn[standard]
 python-multipart
 python-dotenv
 pypdf
-sentence-transformers
+fastembed
 google-genai
 numpy
 psycopg[binary]
