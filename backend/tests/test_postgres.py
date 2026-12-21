@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from app.documents import Chunk
 
 load_dotenv()
-pytestmark = pytest.mark.skipif(not os.getenv("DATABASE_URL"), reason="DATABASE_URL not set")
+pytestmark = pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="no database configured")
 
 
 def test_saved_chunks_survive_a_new_connection_and_are_searchable():
@@ -20,9 +20,9 @@ def test_saved_chunks_survive_a_new_connection_and_are_searchable():
     chunks = [Chunk(name, 1, "The kitchen is cleaned on Fridays."),
               Chunk(name, 2, "Employees get 14 days of annual leave.")]
     alice, bob = str(uuid.uuid4()), str(uuid.uuid4())
-    PostgresStore(os.environ["DATABASE_URL"]).add(alice, name, 2, chunks, embedder.encode([c.text for c in chunks]))
+    PostgresStore(os.environ["TEST_DATABASE_URL"]).add(alice, name, 2, chunks, embedder.encode([c.text for c in chunks]))
     try:
-        store = PostgresStore(os.environ["DATABASE_URL"])  # a fresh store, like after a restart
+        store = PostgresStore(os.environ["TEST_DATABASE_URL"])  # a fresh store, like after a restart
         assert store.has(alice, name) and not store.has(bob, name)
         assert store.list_documents(alice) == [{"filename": name, "pages": 2}]
         question = embedder.encode(["How much annual leave?"])[0]
@@ -38,7 +38,7 @@ def test_saved_chunks_survive_a_new_connection_and_are_searchable():
 def test_conversations_are_saved_and_private():
     from app.store import PostgresStore
 
-    store = PostgresStore(os.environ["DATABASE_URL"])
+    store = PostgresStore(os.environ["TEST_DATABASE_URL"])
     alice, bob = str(uuid.uuid4()), str(uuid.uuid4())
     conversation = store.create_conversation(alice, "Leave question")
     try:
