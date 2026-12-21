@@ -58,6 +58,10 @@ def main():
     parser.add_argument("--k", type=int, default=5, help="chunks retrieved per question")
     parser.add_argument("--min-score", type=float, default=0.2, help="weaker chunks are dropped")
     parser.add_argument("--no-llm", action="store_true", help="measure retrieval only (no Gemini calls)")
+    parser.add_argument(
+        "--fail-under", type=float, default=None,
+        help="exit with an error if the evidence hit rate is below this (0-1); used by CI",
+    )
     parser.add_argument("--pause", type=float, default=6, help="seconds between Gemini calls (free tier limit)")
     args = parser.parse_args()
     load_dotenv()
@@ -129,6 +133,14 @@ def main():
         print(f"  {item['id']} " + ("." if row.get("evidence_hit", True) and row.get("correct", True) else "x"))
 
     report(rows, settings, len(dataset["questions"]), args.no_llm)
+
+    if args.fail_under is not None:
+        answerable = [r for r in rows if r["expected_page"] is not None]
+        rate = sum(r["evidence_hit"] for r in answerable) / len(answerable)
+        if rate < args.fail_under:
+            print(f"FAILED: evidence hit rate {rate:.0%} is below the required {args.fail_under:.0%}")
+            raise SystemExit(1)
+        print(f"PASSED: evidence hit rate {rate:.0%} (required {args.fail_under:.0%})")
 
 
 def pct(values) -> str:

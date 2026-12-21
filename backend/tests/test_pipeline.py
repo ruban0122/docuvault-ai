@@ -271,3 +271,8 @@ def test_rejects_files_over_4_mb(client):
     big = b"%PDF" + b"0" * (4 * 1024 * 1024)
     response = client.post("/documents", files={"file": ("big.pdf", big)})
     assert response.status_code == 413 and "4 MB" in response.json()["detail"]
+
+
+def test_health_needs_no_login(client):
+    main.app.dependency_overrides.clear()
+    assert client.get("/health").json() == {"status": "ok", "database": "ok"}
