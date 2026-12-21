@@ -69,6 +69,9 @@ class MemoryStore:
         del self.conversations[conversation_id]
         return True
 
+    def ping(self) -> None:
+        """Nothing to check: memory is always there."""
+
     # --- usage limits ---
     def use(self, user_id: str, kind: str, limit: int) -> bool:
         """Count one use. Returns False (and counts nothing) if the limit is reached."""
@@ -238,3 +241,8 @@ class PostgresStore:
                    where user_id = %s and day = (now() at time zone 'utc')::date and kind = %s""",
                 (user_id, kind),
             )
+
+    def ping(self) -> None:
+        """Raises if the database cannot be reached."""
+        with self.connect(register=False) as conn:
+            conn.execute("select 1")

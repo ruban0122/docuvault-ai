@@ -64,8 +64,17 @@ class Question(BaseModel):
 
 @app.get("/health")
 def health():
-    """Lets the host check the server is up, without logging in."""
-    return {"status": "ok"}
+    """Lets the host check the server is up, without logging in.
+
+    It also runs a tiny query, so a scheduled ping counts as database activity
+    and the free Supabase project does not pause after a quiet week.
+    """
+    try:
+        store.ping()
+    except Exception:
+        logging.getLogger("uvicorn.error").exception("Database check failed")
+        raise HTTPException(503, "Database unavailable")
+    return {"status": "ok", "database": "ok"}
 
 
 @app.get("/documents")
