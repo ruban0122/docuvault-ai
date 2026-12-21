@@ -8,10 +8,9 @@
 
 **Live demo:** https://docuvault-ai-wfi3.vercel.app (sign up with any email)
 
+<p align="center"><img src="docs/login.png" alt="DocuVault AI login screen" width="420"></p>
 
 ![DocuVault AI answering a question with citations](docs/screenshot.png)
-
-<p align="center"><img src="docs/login.png" alt="DocuVault AI login screen" width="420"></p>
 
 ## Highlights
 - **Hand-written RAG pipeline** (no LangChain): page-aware sentence chunking, local embeddings, pgvector search, grounded prompting and citation validation.
@@ -23,18 +22,50 @@
 ## Architecture
 
 ```mermaid
-flowchart LR
-    U[Browser] --> F["Next.js frontend<br/>(Vercel)"]
-    F -- "login" --> A[Supabase Auth]
-    F -- "/api/* + token" --> B["FastAPI backend<br/>(Vercel, Singapore)"]
-    B -- "check token" --> A
-    B -- "chunks + vectors<br/>similarity search" --> D[("Supabase Postgres<br/>+ pgvector")]
-    B -- "prompt with numbered sources" --> G[Gemini]
+flowchart TB
+    User(["👤 User in the browser"])
+
+    subgraph Vercel["▲ Vercel (free tier)"]
+        FE["<b>Next.js frontend</b><br/>chat UI · streams answers<br/>forwards /api/* to the backend"]
+        BE["<b>FastAPI backend</b> · Singapore<br/>chunking · embeddings (MiniLM, ONNX)<br/>retrieval · citation checks · daily limits"]
+    end
+
+    subgraph Supabase["⚡ Supabase (free tier)"]
+        Auth["<b>Auth</b><br/>email login, issues tokens"]
+        DB[("<b>Postgres + pgvector</b><br/>documents · chunks · chats · usage")]
+    end
+
+    Gemini["✨ <b>Google Gemini</b><br/>writes the answer<br/>(falls back to other models)"]
+
+    User -->|"1 · log in"| Auth
+    User -->|"2 · upload / ask"| FE
+    FE -->|"3 · request + login token"| BE
+    BE -.->|"verify token"| Auth
+    BE <-->|"4 · store / search vectors"| DB
+    BE <-->|"5 · sources in, answer out"| Gemini
 ```
 
-**Upload:** PDF → text per page (pypdf) → sentence chunks (≤220 tokens, ~40 overlap, never across pages) → 384-dim embeddings (all-MiniLM-L6-v2 via ONNX) → stored with an HNSW index.
+How a request flows:
 
-**Ask:** question → embedding → top 5 chunks by cosine similarity (low scores dropped) → Gemini answers only from the numbered sources → citations checked against the real sources → streamed to the browser. If the sources don't contain the answer, the app says so instead of guessing.
+```mermaid
+flowchart LR
+    subgraph Upload["📄 Upload a PDF"]
+        direction LR
+        U1["Extract text<br/>per page"] --> U2["Split into<br/>sentence chunks"] --> U3["Embed each chunk<br/>(384 numbers)"] --> U4[("Save to<br/>pgvector")]
+    end
+```
+
+```mermaid
+flowchart LR
+    subgraph Ask["💬 Ask a question"]
+        direction LR
+        A1["Embed the<br/>question"] --> A2["Find 5 closest<br/>chunks (yours only)"] --> A3["Gemini answers<br/>from sources only"] --> A4["Validate<br/>citations"] --> A5["Stream answer<br/>or refuse"]
+    end
+```
+
+**Upload:** pypdf extracts text page by page; chunks are at most 220 tokens with ~40 tokens of overlap and never cross pages, so every chunk has one page number to cite. Vectors are stored with an HNSW index.
+
+**Ask:** the question is embedded and compared by cosine similarity, and weak matches are dropped. Gemini only sees numbered `<source>` blocks and must cite them; citations that don't match a real source are removed. If the sources don't contain the answer, the app says so instead of guessing.
 
 ## Tech stack
 | Layer | Tools |
