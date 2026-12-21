@@ -8,8 +8,10 @@
 
 **Live demo:** https://docuvault-ai-wfi3.vercel.app (sign up with any email)
 
-<!-- Screenshot: save one as docs/screenshot.png and uncomment the next line -->
-<!-- ![DocuVault AI answering a question with citations](docs/screenshot.png) -->
+
+![DocuVault AI answering a question with citations](docs/screenshot.png)
+
+<p align="center"><img src="docs/login.png" alt="DocuVault AI login screen" width="420"></p>
 
 ## Highlights
 - **Hand-written RAG pipeline** (no LangChain): page-aware sentence chunking, local embeddings, pgvector search, grounded prompting and citation validation.

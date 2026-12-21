@@ -35,10 +35,10 @@ export function AuthForm() {
   return (
     <div className="flex h-dvh items-center justify-center p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border bg-card p-6">
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <Image src="/logo-icon.png" alt="" width={32} height={32} className="rounded-md" /> DocuVault AI
+        <h1 className="flex flex-col items-center gap-3 text-2xl font-semibold">
+          <Image src="/logo-icon.png" alt="" width={64} height={64} className="rounded-xl" /> DocuVault AI
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-center text-sm text-muted-foreground">
           {mode === "login" ? "Log in to your private document vault." : "Create your private document vault."}
         </p>
         <label className="block space-y-1 text-sm">
