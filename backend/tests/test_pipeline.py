@@ -226,3 +226,42 @@ def test_reads_grouped_citations():
     for reply in ["Two days [1, 2].", "Two days [1][2].", "Two days [1,2]."]:
         result = answer("q", chunks, llm=lambda p, r=reply: r)
         assert [c["page"] for c in result["citations"]] == [1, 2], reply
+
+
+def test_daily_question_limit_per_user(client, monkeypatch):
+    monkeypatch.setenv("DAILY_QUESTION_LIMIT", "2")
+    client.post("/documents", files={"file": ("h.pdf", make_pdf(["Annual leave is 14 days."]))})
+    ask(client, "How much annual leave?")
+    ask(client, "How much annual leave?")
+    refused = client.post("/ask", json={"question": "How much annual leave?"})
+    assert refused.status_code == 429 and "limit of 2 questions" in refused.json()["detail"]
+    ask(client, "How much annual leave?", headers={"X-Test-User": "bob"})  # bob has his own allowance
+
+
+def test_app_wide_limit_and_refused_requests_cost_nothing(client, monkeypatch):
+    monkeypatch.setenv("GLOBAL_DAILY_QUESTION_LIMIT", "1")
+    client.post("/documents", files={"file": ("h.pdf", make_pdf(["Annual leave is 14 days."]))})
+    ask(client, "How much annual leave?")
+    refused = client.post("/ask", json={"question": "Second question?"}, headers={"X-Test-User": "bob"})
+    assert refused.status_code == 429 and "for everyone" in refused.json()["detail"]
+    # Bob was refused by the app-wide limit, so his own counter was given back.
+    from datetime import datetime, timezone
+    assert main.store.usage[("bob", datetime.now(timezone.utc).date(), "question")] == 0
+
+
+def test_upload_limits(client, monkeypatch):
+    monkeypatch.setenv("DAILY_UPLOAD_LIMIT", "2")
+    monkeypatch.setenv("MAX_PAGES_PER_DOCUMENT", "2")
+    # Invalid files do not use up the daily allowance.
+    assert client.post("/documents", files={"file": ("bad.pdf", b"not a pdf")}).status_code == 415
+    assert client.post("/documents", files={"file": ("big.pdf", make_pdf(["a", "b", "c"]))}).status_code == 413
+    assert client.post("/documents", files={"file": ("a.pdf", make_pdf(["a"]))}).status_code == 200
+    assert client.post("/documents", files={"file": ("b.pdf", make_pdf(["b"]))}).status_code == 200
+    assert client.post("/documents", files={"file": ("c.pdf", make_pdf(["c"]))}).status_code == 429
+
+
+def test_document_count_limit(client, monkeypatch):
+    monkeypatch.setenv("MAX_DOCUMENTS_PER_USER", "1")
+    client.post("/documents", files={"file": ("a.pdf", make_pdf(["a"]))})
+    refused = client.post("/documents", files={"file": ("b.pdf", make_pdf(["b"]))})
+    assert refused.status_code == 403 and "Delete one" in refused.json()["detail"]

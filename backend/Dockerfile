@@ -8,11 +8,7 @@ RUN useradd --create-home --uid 1000 app
 WORKDIR /home/app/backend
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    HF_HOME=/home/app/.cache/huggingface
-
-# The CPU-only build of PyTorch is ~200 MB instead of ~2.5 GB with GPU libraries
-# we would never use. It is installed first, so sentence-transformers reuses it.
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
+    EMBED_CACHE_DIR=/home/app/models
 
 # Dependencies are copied before the code: Docker caches each step, so editing
 # app/*.py later does not reinstall every package.
@@ -22,7 +18,7 @@ RUN pip install -r requirements.txt
 USER app
 # Download the embedding model while building, so a fresh server does not
 # fetch it from the internet on its first request.
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/all-MiniLM-L6-v2', cache_dir='/home/app/models')"
 ENV HF_HUB_OFFLINE=1
 
 COPY --chown=app app ./app

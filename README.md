@@ -42,3 +42,10 @@ answers were shown as refusals; fixed-size chunks cut facts in half at chunk bou
 
 Run it (from `backend/`): `.\.venv\Scripts\python -m eval.run_eval` (add `--no-llm` for the
 free retrieval-only part). Gemini replies are cached in `eval/results/cache.json`.
+
+## Usage limits
+Every visitor shares one free Gemini quota, so the backend caps usage per day (UTC):
+30 questions and 10 uploads per user, 300 questions and 100 uploads for everyone together,
+up to 10 documents per user and 100 pages per PDF. Change them with the variables in
+`backend/.env.example`. The check and the count happen in one SQL statement, so parallel
+requests cannot slip past a limit; refused or invalid requests are not counted.

@@ -25,6 +25,26 @@ store = PostgresStore(os.environ["DATABASE_URL"]) if os.getenv("DATABASE_URL") e
 MAX_BYTES = 10 * 1024 * 1024
 
 
+def limit(name: str, default: int) -> int:
+    """Limits come from environment variables, so they can change without new code."""
+    return int(os.getenv(name, default))
+
+
+def charge(user_id: str, kind: str) -> None:
+    """Counts one question or upload against today's limits, or refuses with 429.
+
+    Two limits: one per user, and one for everyone together, which protects the
+    shared free Gemini quota even if many people sign up.
+    """
+    per_user = limit(f"DAILY_{kind.upper()}_LIMIT", 30 if kind == "question" else 10)
+    everyone = limit(f"GLOBAL_DAILY_{kind.upper()}_LIMIT", 300 if kind == "question" else 100)
+    if not store.use(user_id, kind, per_user):
+        raise HTTPException(429, f"You have reached today's limit of {per_user} {kind}s. It resets at midnight UTC.")
+    if not store.use("everyone", kind, everyone):
+        store.undo_use(user_id, kind)  # the user should not pay for a refused request
+        raise HTTPException(429, "DocuVault AI has reached its daily limit for everyone. Please try again tomorrow.")
+
+
 @lru_cache
 def get_embedder():
     from app.embeddings import Embedder
@@ -57,6 +77,20 @@ def upload(file: UploadFile, user_id: str = Depends(get_user_id), embedder=Depen
     filename = (file.filename or "document.pdf")[:200]
     if store.has(user_id, filename):
         raise HTTPException(409, "A file with this name is already uploaded")
+    max_documents = limit("MAX_DOCUMENTS_PER_USER", 10)
+    if len(store.list_documents(user_id)) >= max_documents:
+        raise HTTPException(403, f"You can keep up to {max_documents} documents. Delete one to upload another.")
+    charge(user_id, "upload")
+    try:
+        return process_upload(file, filename, user_id, embedder)
+    except HTTPException:
+        # A file we refused (too big, not a PDF...) does not count as an upload.
+        store.undo_use(user_id, "upload")
+        store.undo_use("everyone", "upload")
+        raise
+
+
+def process_upload(file, filename, user_id, embedder):
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "File is larger than 10 MB")
@@ -68,6 +102,9 @@ def upload(file: UploadFile, user_id: str = Depends(get_user_id), embedder=Depen
         raise HTTPException(422, "Could not read this PDF")
     if not pages:
         raise HTTPException(422, "No text found (scanned PDFs are not supported yet)")
+    max_pages = limit("MAX_PAGES_PER_DOCUMENT", 100)
+    if len(pages) > max_pages:
+        raise HTTPException(413, f"This PDF has {len(pages)} pages; the limit is {max_pages}.")
     chunks = chunk_pages(filename, pages, embedder.tokenizer)
     store.add(user_id, filename, len(pages), chunks, embedder.encode([c.text for c in chunks]))
     return {"filename": filename, "pages": len(pages), "chunks": len(chunks)}
@@ -122,6 +159,7 @@ def ask(body: Question, user_id: str = Depends(get_user_id), embedder=Depends(ge
         history = store.get_messages(user_id, str(body.conversation_id))
         if history is None:
             raise HTTPException(404, "Conversation not found")
+    charge(user_id, "question")
     hits = store.search(user_id, embedder.encode([search_text(body.question, history)])[0])
 
     def events():
