@@ -6,10 +6,17 @@ without PyTorch the backend needs a fraction of the memory and disk space,
 which lets it run on free serverless hosting.
 """
 import os
+import tempfile
 
-import numpy as np
-from fastembed import TextEmbedding
-from tokenizers import Tokenizer
+# Serverless hosts like Vercel only allow writing to the temp folder (/tmp).
+# The Hugging Face download library keeps its own cache in ~/.cache, separate
+# from the model folder, so point it at the temp folder too. This must run
+# before fastembed (and with it huggingface_hub) is imported.
+os.environ.setdefault("HF_HOME", os.path.join(tempfile.gettempdir(), "huggingface"))
+
+import numpy as np  # noqa: E402
+from fastembed import TextEmbedding  # noqa: E402
+from tokenizers import Tokenizer  # noqa: E402
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
