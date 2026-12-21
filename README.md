@@ -23,3 +23,22 @@ PDF only, no login yet (local use only). Data is saved in Supabase Postgres + pg
 
 Open http://localhost:3000. Start the backend first; Next.js forwards `/api/*` to it
 (set `API_URL` if the backend is not on port 8000).
+
+## Evaluation
+20 questions about a fictional handbook ([questions.json](backend/eval/questions.json)):
+16 with a known answer and page, 4 the handbook does not answer (the app must refuse).
+Measured with `gemini-3.5-flash-lite` (free tier), k=5, min_score=0.2.
+
+| Metric | Fixed-size token chunks | Sentence chunks (current) |
+|---|---|---|
+| Retrieval hit rate (right page fetched) | 100% | 100% |
+| Evidence hit rate (fetched chunk contains the answer) | 100% | 100% |
+| Answer correct | 94% (15/16) | **100% (16/16)** |
+| Citation correct | 94% (15/16) | **100% (16/16)** |
+| Correctly refused | 100% (4/4) | 100% (4/4) |
+
+Bugs the evaluation found: citations written as `[1, 2]` were not recognised, so correct
+answers were shown as refusals; fixed-size chunks cut facts in half at chunk boundaries.
+
+Run it (from `backend/`): `.\.venv\Scripts\python -m eval.run_eval` (add `--no-llm` for the
+free retrieval-only part). Gemini replies are cached in `eval/results/cache.json`.

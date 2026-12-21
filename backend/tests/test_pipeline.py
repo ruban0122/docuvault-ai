@@ -193,3 +193,21 @@ def test_streaming_falls_back_when_the_first_model_is_busy():
         assert "".join(gemini_stream("hi", client=client)) == "ab"
     finally:
         answer_module.BACKUP_MODELS = saved
+
+
+def test_sentence_chunks_never_cut_a_sentence_in_half():
+    tokenizer = main.get_embedder().tokenizer
+    sentences = [f"Rule {i} says employees may request up to {i} remote working days per week." for i in range(40)]
+    chunks = chunk_pages("a.pdf", [(1, " ".join(sentences))], tokenizer)
+    assert len(chunks) > 1
+    for chunk in chunks:
+        assert len(tokenizer(chunk.text)["input_ids"]) <= 256
+        assert chunk.text.startswith("Rule ") and chunk.text.endswith("per week.")
+    assert all(any(s in c.text for c in chunks) for s in sentences)  # nothing lost
+
+
+def test_reads_grouped_citations():
+    chunks = [(Chunk("a.pdf", 1, "x"), 0.9), (Chunk("a.pdf", 2, "y"), 0.9)]
+    for reply in ["Two days [1, 2].", "Two days [1][2].", "Two days [1,2]."]:
+        result = answer("q", chunks, llm=lambda p, r=reply: r)
+        assert [c["page"] for c in result["citations"]] == [1, 2], reply
