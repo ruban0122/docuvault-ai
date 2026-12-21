@@ -1,6 +1,7 @@
 "use client";
 
-import { Loader2, Vault } from "lucide-react";
+import Image from "next/image";
+import { Loader2 } from "lucide-react";
 import { FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export function AuthForm() {
     <div className="flex h-dvh items-center justify-center p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border bg-card p-6">
         <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <Vault className="size-6 text-primary" /> DocuVault AI
+          <Image src="/logo-icon.png" alt="" width={32} height={32} className="rounded-md" /> DocuVault AI
         </h1>
         <p className="text-sm text-muted-foreground">
           {mode === "login" ? "Log in to your private document vault." : "Create your private document vault."}
