@@ -36,7 +36,8 @@ class TokenCounter:
 class Embedder:
     def __init__(self, name=MODEL):
         # EMBED_CACHE_DIR lets the deployed app use model files bundled with it.
-        self.model = TextEmbedding(name, cache_dir=os.getenv("EMBED_CACHE_DIR"))
+        self.model = TextEmbedding(name, cache_dir=os.getenv("EMBED_CACHE_DIR") or None)
+        # (empty counts as unset: fastembed then uses the temp folder, /tmp on Linux)
         self.tokenizer = TokenCounter(self.model.model.tokenizer)
 
     def encode(self, texts: list[str]) -> np.ndarray:

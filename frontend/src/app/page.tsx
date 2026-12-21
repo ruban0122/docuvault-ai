@@ -61,8 +61,13 @@ function Workspace({ email }: { email: string }) {
   }, [messages, waiting]);
 
   async function upload(file: File) {
-    setUploading(true);
     setUploadError("");
+    // Checked here too, so a big file is refused before it is sent.
+    if (file.size > 4 * 1024 * 1024) {
+      setUploadError("File is larger than 4 MB");
+      return;
+    }
+    setUploading(true);
     try {
       await uploadDocument(file);
       setDocuments(await listDocuments());

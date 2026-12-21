@@ -265,3 +265,9 @@ def test_document_count_limit(client, monkeypatch):
     client.post("/documents", files={"file": ("a.pdf", make_pdf(["a"]))})
     refused = client.post("/documents", files={"file": ("b.pdf", make_pdf(["b"]))})
     assert refused.status_code == 403 and "Delete one" in refused.json()["detail"]
+
+
+def test_rejects_files_over_4_mb(client):
+    big = b"%PDF" + b"0" * (4 * 1024 * 1024)
+    response = client.post("/documents", files={"file": ("big.pdf", big)})
+    assert response.status_code == 413 and "4 MB" in response.json()["detail"]
