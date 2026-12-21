@@ -16,6 +16,7 @@ class MemoryStore:
         self.rows: list[tuple[str, Chunk, np.ndarray]] = []  # (user_id, chunk, vector)
         self.docs: dict[tuple[str, str], int] = {}  # (user_id, filename) -> pages
         self.conversations: dict[str, dict] = {}
+        self.usage: dict[tuple, int] = {}
 
     def has(self, user_id: str, filename: str) -> bool:
         return (user_id, filename) in self.docs
@@ -67,6 +68,23 @@ class MemoryStore:
             return False
         del self.conversations[conversation_id]
         return True
+
+    # --- usage limits ---
+    def use(self, user_id: str, kind: str, limit: int) -> bool:
+        """Count one use. Returns False (and counts nothing) if the limit is reached."""
+        from datetime import datetime, timezone
+
+        key = (user_id, datetime.now(timezone.utc).date(), kind)
+        if self.usage.get(key, 0) >= limit:
+            return False
+        self.usage[key] = self.usage.get(key, 0) + 1
+        return True
+
+    def undo_use(self, user_id: str, kind: str) -> None:
+        from datetime import datetime, timezone
+
+        key = (user_id, datetime.now(timezone.utc).date(), kind)
+        self.usage[key] = max(self.usage.get(key, 0) - 1, 0)
 
 
 class PostgresStore:
@@ -193,3 +211,30 @@ class PostgresStore:
         with self.connect() as conn:
             cur = conn.execute("delete from conversations where id = %s and user_id = %s", (conversation_id, user_id))
             return cur.rowcount > 0
+
+    # --- usage limits ---
+    def use(self, user_id: str, kind: str, limit: int) -> bool:
+        """Count one use. Returns False (and counts nothing) if the limit is reached.
+
+        One statement does the check and the +1 together, so two requests at the
+        same moment cannot both slip past the limit.
+        """
+        with self.connect() as conn:
+            row = conn.execute(
+                """insert into usage (user_id, day, kind, count)
+                   values (%s, (now() at time zone 'utc')::date, %s, 1)
+                   on conflict (user_id, day, kind)
+                   do update set count = usage.count + 1 where usage.count < %s
+                   returning count""",
+                (user_id, kind, limit),
+            ).fetchone()
+        return row is not None and row[0] <= limit
+
+    def undo_use(self, user_id: str, kind: str) -> None:
+        """Gives a use back, e.g. when an upload turned out to be invalid."""
+        with self.connect() as conn:
+            conn.execute(
+                """update usage set count = greatest(count - 1, 0)
+                   where user_id = %s and day = (now() at time zone 'utc')::date and kind = %s""",
+                (user_id, kind),
+            )

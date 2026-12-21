@@ -53,3 +53,18 @@ def test_conversations_are_saved_and_private():
         assert not store.delete_conversation(bob, conversation)
     finally:
         assert store.delete_conversation(alice, conversation)
+
+
+def test_usage_limit_is_enforced_in_the_database():
+    from app.store import PostgresStore
+
+    store = PostgresStore(os.environ["TEST_DATABASE_URL"])
+    user = f"test-{uuid.uuid4().hex}"
+    try:
+        assert store.use(user, "question", 2) and store.use(user, "question", 2)
+        assert not store.use(user, "question", 2)  # third one refused
+        store.undo_use(user, "question")
+        assert store.use(user, "question", 2)  # a use given back can be used again
+    finally:
+        with store.connect() as conn:
+            conn.execute("delete from usage where user_id = %s", (user,))
