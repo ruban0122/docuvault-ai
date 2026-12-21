@@ -1,6 +1,7 @@
 "use client";
 
-import { FileText, Loader2, LogOut, MessageSquare, Moon, Plus, Sun, Trash2, Upload, Vault } from "lucide-react";
+import Image from "next/image";
+import { FileText, Loader2, LogOut, MessageSquare, Moon, Plus, Sun, Trash2, Upload } from "lucide-react";
 import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export function Sidebar(props: Props) {
     <aside className="flex max-h-[40dvh] shrink-0 flex-col gap-4 overflow-y-auto border-b bg-card p-4 md:max-h-none md:w-72 md:border-r md:border-b-0">
       <div className="flex items-center justify-between">
         <h1 className="flex items-center gap-2 text-lg font-semibold">
-          <Vault className="size-5 text-primary" /> DocuVault AI
+          <Image src="/logo-icon.png" alt="" width={28} height={28} className="rounded-md" /> DocuVault AI
         </h1>
         <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Switch light or dark mode">
           <Sun className="hidden dark:block" />
