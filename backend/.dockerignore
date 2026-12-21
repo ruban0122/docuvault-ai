@@ -1,0 +1,9 @@
+# Never send these into the image: secrets, local packages, tests and caches.
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+tests/
+eval/

@@ -41,6 +41,12 @@ class Question(BaseModel):
     conversation_id: UUID | None = None  # empty = start a new chat
 
 
+@app.get("/health")
+def health():
+    """Lets the host check the server is up, without logging in."""
+    return {"status": "ok"}
+
+
 @app.get("/documents")
 def list_documents(user_id: str = Depends(get_user_id)):
     return store.list_documents(user_id)
