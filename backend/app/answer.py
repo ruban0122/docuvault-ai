@@ -6,6 +6,9 @@ Both check the citations the same way, in finish().
 """
 import logging
 import os
+import time
+
+import httpx
 import re
 from itertools import chain
 
@@ -44,22 +47,33 @@ def search_text(question, history=()) -> str:
     return f"{previous[-1]}\n{question}" if previous else question
 
 
-# Tried in order when a model is unknown (404), over quota (429) or busy (503).
+# Tried in order when a model is unknown (404), over quota (429), busy (503),
+# too slow (504) or the connection times out.
 BACKUP_MODELS = ["gemini-3.7-flash", "gemini-3.5-flash-lite"]
+
+
+# Circuit breaker: a model that just failed is skipped for a while, so every
+# question does not wait for the same slow model again. model -> time it may be retried.
+COOLDOWN_SECONDS = 300
+_resting_until: dict[str, float] = {}
 
 
 def _with_backup_models(call):
     from google.genai import errors
 
     models = [os.getenv("GEMINI_MODEL", "gemini-3.8-flash"), *BACKUP_MODELS]
-    for model in models:
+    ready = [m for m in models if _resting_until.get(m, 0) <= time.monotonic()]
+    # If every model is resting, try them all anyway rather than refuse.
+    for model in ready or models:
         try:
             return call(model)
-        except errors.APIError as error:
+        except (errors.APIError, httpx.TimeoutException) as error:
+            code = getattr(error, "code", "timeout")
             # Other errors (bad key, bad request) would fail on every model.
-            if error.code not in (404, 429, 503) or model == models[-1]:
+            if code not in (404, 429, 503, 504, "timeout") or model == (ready or models)[-1]:
                 raise
-            log.warning("%s unavailable (error %s), trying next", model, error.code)
+            _resting_until[model] = time.monotonic() + COOLDOWN_SECONDS
+            log.warning("%s unavailable (error %s), resting it %ss, trying next", model, code, COOLDOWN_SECONDS)
 
 
 def _client():
@@ -67,7 +81,16 @@ def _client():
     from google.genai import types
 
     # v1beta (the address AI Studio uses) knows aliases such as gemini-flash-latest.
-    return genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(api_version="v1beta"))
+    return genai.Client(
+        api_key=os.environ["GEMINI_API_KEY"],
+        http_options=types.HttpOptions(
+            api_version="v1beta",
+            # The library retried each busy model itself with growing waits (40+ s).
+            # One attempt per model: our own backup-model list moves on at once instead.
+            retry_options=types.HttpRetryOptions(attempts=1),
+            timeout=10_000,  # milliseconds per model; never leave a user waiting forever
+        ),
+    )
 
 
 def _config():

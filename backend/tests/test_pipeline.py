@@ -94,8 +94,14 @@ def test_busy_model_falls_back_to_the_next_one():
         return SimpleNamespace(text="ok [1]")
 
     client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    import app.answer as answer_module
+    answer_module._resting_until.clear()
     assert gemini("hi", client=client) == "ok [1]"
     assert len(tried) == 2
+    # The busy model is now resting: the next question goes straight to the backup.
+    assert gemini("hi", client=client) == "ok [1]"
+    assert tried[2] == tried[1]
+    answer_module._resting_until.clear()
 
 
 def test_lists_documents_and_rejects_duplicates(client):
@@ -123,7 +129,15 @@ def test_owner_can_delete(client):
     assert client.get("/documents").json() == []
 
 
-def test_requests_without_a_login_token_are_rejected():
+def test_requests_without_a_login_token_are_rejected(monkeypatch):
+    from types import SimpleNamespace
+
+    import app.auth
+
+    # Supabase is faked: it answers 401 for any token, as it does for a forged one.
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "test")
+    monkeypatch.setattr(app.auth.httpx, "get", lambda *a, **k: SimpleNamespace(status_code=401))
     main.app.dependency_overrides.clear()
     plain = TestClient(main.app)
     assert plain.get("/documents").status_code == 401
@@ -188,6 +202,7 @@ def test_streaming_falls_back_when_the_first_model_is_busy():
 
     client = SimpleNamespace(models=SimpleNamespace(generate_content_stream=generate_content_stream))
     import app.answer as answer_module
+    answer_module._resting_until.clear()
     answer_module.BACKUP_MODELS, saved = ["second"], answer_module.BACKUP_MODELS
     try:
         assert "".join(gemini_stream("hi", client=client)) == "ab"
