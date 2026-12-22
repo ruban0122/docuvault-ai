@@ -6,7 +6,7 @@
 
 **Upload PDFs, ask questions, get answers with file and page citations.** It refuses when the documents don't contain the answer.
 
-**Live demo:** https://docuvault-ai-wfi3.vercel.app (sign up with any email)
+**Live demo:** https://docuvault.yogaruban.site (sign up with any email)
 
 <p align="center"><img src="docs/login.png" alt="DocuVault AI login screen" width="420"></p>
 
